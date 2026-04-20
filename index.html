@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>法宝乐园</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=DM+Serif+Display&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-decor page-decor-left" aria-hidden="true"></div>
+    <div class="page-decor page-decor-right" aria-hidden="true"></div>
+
+    <main class="app-shell">
+      <header class="hero-card">
+        <div class="hero-copy">
+          <span class="eyebrow">Cute Law Arcade</span>
+          <h1>法宝乐园</h1>
+          <p>
+            把反诈提醒和法律常识做成一场轻盈闯关。首页直接开玩，题库可扩展，进度会自动保存在本机。
+          </p>
+          <div class="hero-tags">
+            <span>可爱法学</span>
+            <span>内置题库</span>
+          </div>
+        </div>
+        <div class="hero-figure" aria-hidden="true">
+          <div class="figure-card figure-card-top">
+            <span class="figure-title">识骗守护卡</span>
+            <span class="figure-subtitle">快答模式</span>
+          </div>
+          <div class="figure-card figure-card-bottom">
+            <span class="figure-title">法条星愿簿</span>
+            <span class="figure-subtitle">闯关模式</span>
+          </div>
+        </div>
+      </header>
+
+      <section id="notice-banner" class="notice-banner hidden" role="status"></section>
+
+      <section id="home-view" class="view">
+        <section class="summary-grid">
+          <article class="summary-card">
+            <span class="summary-label">总游玩次数</span>
+            <strong id="summary-sessions">0</strong>
+            <p>每次刷新都会从本地存档恢复。</p>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">反诈最高分</span>
+            <strong id="summary-anti-score">0 / 10</strong>
+            <p id="summary-anti-copy">还没开始快答。</p>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">闯关进度</span>
+            <strong id="summary-law-stage">第 0 关</strong>
+            <p id="summary-law-copy">还没点亮任何关卡。</p>
+          </article>
+        </section>
+
+        <section class="mode-grid">
+          <article class="mode-card mode-card-anti">
+            <div class="mode-card-head">
+              <span class="mode-pill">模式 A</span>
+              <span class="mode-pill mode-pill-soft">快答识骗</span>
+            </div>
+            <h2>反诈普法竞答</h2>
+            <p>
+              用 10 道题拆解刷单返利、冒充客服、屏幕共享等常见电诈套路。每题限时作答，节奏更紧。
+            </p>
+            <dl class="mode-meta">
+              <div>
+                <dt>题量</dt>
+                <dd>10 题 / 3 段难度</dd>
+              </div>
+              <div>
+                <dt>本地记录</dt>
+                <dd id="anti-progress-copy">最高分 0 / 10</dd>
+              </div>
+            </dl>
+            <button class="primary-button" data-mode-start="antiFraud">开始快答</button>
+          </article>
+
+          <article class="mode-card mode-card-law">
+            <div class="mode-card-head">
+              <span class="mode-pill">模式 B</span>
+              <span class="mode-pill mode-pill-soft">递进闯关</span>
+            </div>
+            <h2>法律常识闯关</h2>
+            <p>
+              从基础概念到入门法条，逐关解锁。每一关都有通关线，没过线就会停在当前章节。
+            </p>
+            <dl class="mode-meta">
+              <div>
+                <dt>题量</dt>
+                <dd>10 题 / 3 关</dd>
+              </div>
+              <div>
+                <dt>本地记录</dt>
+                <dd id="law-progress-copy">最高到达第 0 关</dd>
+              </div>
+            </dl>
+            <button class="primary-button secondary" data-mode-start="lawQuest">开始闯关</button>
+          </article>
+        </section>
+
+        <section class="home-lower-grid">
+          <article class="info-card">
+            <div class="info-card-head">
+              <h3>游戏说明</h3>
+              <span>轻量单页体验</span>
+            </div>
+            <ul class="info-list">
+              <li>支持单选题与判断题。</li>
+              <li>题库优先从 <code>data/questions.json</code> 读取。</li>
+              <li>如果浏览器阻止本地 JSON 读取，会自动切换到内置题库。</li>
+              <li>结果页会根据模式给出不同反馈。</li>
+            </ul>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card-head">
+              <h3>题库依据</h3>
+              <span>官方资料整理</span>
+            </div>
+            <ul id="source-list" class="source-list"></ul>
+          </article>
+        </section>
+      </section>
+
+      <section id="quiz-view" class="view hidden">
+        <div class="quiz-topbar">
+          <button id="back-home-button" class="ghost-button" type="button">返回首页</button>
+          <div class="status-chip-group">
+            <span id="mode-chip" class="status-chip"></span>
+            <span id="stage-chip" class="status-chip"></span>
+            <span id="timer-chip" class="status-chip hidden"></span>
+          </div>
+        </div>
+
+        <article class="quiz-card">
+          <div class="quiz-header">
+            <div>
+              <span id="question-counter" class="eyebrow eyebrow-dark"></span>
+              <h2 id="question-title"></h2>
+            </div>
+            <div class="score-panel">
+              <span class="score-label">当前得分</span>
+              <strong id="score-value">0</strong>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <span id="progress-fill" class="progress-fill"></span>
+          </div>
+
+          <div class="quiz-subheader">
+            <p id="question-subtitle"></p>
+            <p id="mode-tip" class="mode-tip"></p>
+          </div>
+
+          <section class="question-card">
+            <h3 id="question-prompt"></h3>
+            <div id="option-list" class="option-list"></div>
+          </section>
+
+          <section id="feedback-panel" class="feedback-panel hidden">
+            <div class="feedback-copy">
+              <span id="feedback-label" class="feedback-label"></span>
+              <p id="feedback-explanation"></p>
+            </div>
+            <button id="next-question-button" class="primary-button" type="button">下一题</button>
+          </section>
+        </article>
+      </section>
+
+      <section id="result-view" class="view hidden">
+        <article id="result-card" class="result-card">
+          <span id="result-badge" class="result-badge"></span>
+          <h2 id="result-title"></h2>
+          <p id="result-summary"></p>
+
+          <section class="result-metrics">
+            <article>
+              <span>本轮得分</span>
+              <strong id="result-score"></strong>
+            </article>
+            <article>
+              <span>正确率</span>
+              <strong id="result-accuracy"></strong>
+            </article>
+            <article>
+              <span>本地记录</span>
+              <strong id="result-record"></strong>
+            </article>
+          </section>
+
+          <section id="result-details" class="result-details"></section>
+
+          <div class="result-actions">
+            <button id="restart-button" class="primary-button" type="button">再来一局</button>
+            <button id="result-home-button" class="ghost-button" type="button">返回首页</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="./data/questions-fallback.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
